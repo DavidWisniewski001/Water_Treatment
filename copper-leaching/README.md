@@ -43,3 +43,9 @@ The drawing kit in `kit.js` and `iso.css` has its own licence, in `src/KIT-LICEN
 ## Limits
 
 This is for learning. It is not a design or safety document. Each problem states what its model leaves out, and costs and exposure limits are from 1999.
+
+## Get the book
+
+This lesson is an unofficial study aid. It isn't affiliated with or endorsed by the authors or publishers, and it doesn't replace the book. Please buy from the original publisher:
+
+- G. V. Jergensen II (ed.), *Copper Leaching, Solvent Extraction, and Electrowinning Technology* (SME, 1999, ISBN 978-0-87335-183-6): [SME (publisher’s site)](https://www.smenet.org/)

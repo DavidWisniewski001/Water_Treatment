@@ -41,3 +41,9 @@ node build.mjs   # writes ../index.html
 - `figs.js`: the drawings
 - `ui.js`, `page.html`: controls, layout and styles
 - `kit/`: isometric drawing kit, MIT License (see `kit/LICENSE`)
+
+## Get the book
+
+This lesson is an unofficial study aid. It isn't affiliated with or endorsed by the authors or publishers, and it doesn't replace the book. Please buy from the original publisher:
+
+- A. M. Wachinski, *Environmental Ion Exchange: Principles and Design* (2nd edition, CRC Press, 2017): [Routledge / CRC Press](https://www.routledge.com/Environmental-Ion-Exchange-Principles-and-Design-Second-Edition/Wachinski/p/book/9781498748353)
