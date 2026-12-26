@@ -1,0 +1,7 @@
+node_modules/
+out/
+art/
+m_*.wav
+st_*.jpg
+package-lock.json
+__pycache__/
