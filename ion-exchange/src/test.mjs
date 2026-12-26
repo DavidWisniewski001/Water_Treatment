@@ -1,0 +1,18 @@
+import * as m from "./model.mjs"; const {M}=m;let bad=0;
+const T=(n,got,want,tol=.01)=>{const ok=Math.abs(got-want)<=Math.abs(want)*tol+1e-9;if(!ok)bad++;console.log(ok?"ok  ":"FAIL",n,+got.toFixed(3),"book",want)};
+export const BOOK={bars:{Ca:80,Mg:24,Na:30,K:27,SO4:14.4,Cl:7.1,P:70,MO:375},lime:{Q:4,CO2:11,Ca:80,Mg:48,alk:340,polish:1},pick:{x:1,Ag:20,Ca:40,conc:500},run:{Ca:57,Mg:48,Na:26.5,vol:15,cap:28,salt:10,rw:4,v:60},bypass:{Q:2,TH:380,goal:1.2,salt:15,rw:6},blend:{by:8.6,na:45.5,h:45.9},regen:{tds:700,vc:13,va:12,acid:.64,base:.51,str:98},lab:{mL:420,id:26.5,q:1,plant:100,depth:2.5},plant:{Q:100,tds:500,cc:18,ca:16,rinse:70,load:5},vessel:{q:35,load:50,cap:32,depth:2.5,sl:6,exp:75},train:{t:"sa-d-sb",alk:300,fma:200,si:10,gpm:70}};
+let o=M.bars(BOOK.bars);T("Ca",o.cat.Ca,200);T("Na",o.cat.Na,65);T("K",o.cat.K,35,.02);T("CO3",o.an.CO3,140);T("HCO3",o.an.HCO3,235);T("A",o.A,400);
+o=M.lime(BOOK.lime);T("lime",o.L,454.5);T("soda",o.A,167);T("sludge",o.S,881);T("lime/day",o.limeDay,15162);T("soda/day",o.sodaDay,5571);T("sludge/day",o.sludgeDay,29390);T("tons",o.wetTons,490);
+o=M.run(BOOK.run);T("gpg",o.gpg,20);T("gal",o.gal,21000);T("wgal",o.wGal,840);T("Ca",o.wCa,3702.4);T("Mg",o.wMg,5200);T("Cl",o.Cl,18271);T("Na",o.wNa,9768.6);
+o=M.bypass(BOOK.bypass);T("treat",o.treat,1.89);T("lb",o.lb,21400);T("hardlb",o.hardLb,5990);T("wH",o.wH,6365);T("wCl",o.wCl,18350);T("wNa",o.wNa,12355);T("eff5",5/m.capOf(5),.28);T("eff25",25/m.capOf(25),.74);
+o=M.blend(BOOK.blend);T("TH",o.TH,30);T("alk",o.alk,40,.03);T("Na",o.cat.Na,213);T("K",o.cat.K,27);
+o=M.blend({by:8.6,na:6.3,h:0});T("alt alk",o.alk,40);T("alt SO4",o.SO4,16,.03);T("alt Cl",o.an.Cl,18);T("D",o.D,85.1);
+o=M.blend({by:0,na:39.1,h:15.4});T("s2 alk",o.alk,70);T("s2 so4",o.SO4,60);T("Na",o.cat.Na,176);T("Cl",o.an.Cl,65);
+o=M.regen(BOOK.regen);T("gal",o.gal,4800);T("acid",o.aLb,121.2);T("base",o.bLb,85.7);T("aleft",o.aLeft,672.7);T("bleft",o.bLeft,556.5);T("net",o.net,116.2,.02);T("mgL",o.mgL,1716,.02);
+o=M.regen({...BOOK.regen,str:71.6});console.log("56Be real:",o.net,o.mgL);
+let q=m.theory7();T("P7a",q.acid,30.24);T("P7b",q.base,19.43);
+o=M.lab(BOOK.lab);T("mL/min",o.mLmin,56);T("area",o.area,5.51);T("cm",o.cm,76);
+o=M.plant(BOOK.plant);T("kgr",o.kgr,2921);T("va",o.va,182.6);T("rinse",o.rGal,12780);T("vx",o.vx,20.7);T("vc",o.vc,183);T("gpm",o.gpm,39.16);T("need",o.need,7.83);T("d",o.d,42);T("A",o.A,9.62);T("z",o.zc,6.34);
+o=M.vessel(BOOK.vessel);T("chem",o.chem,5,.09);T("d",o.d,36);T("vol",o.vol,17.67);T("ht",o.ht,4.9);T("days",o.days,3.8,.02);T("aHyd",o.aHyd,6,.03);
+T("x",m.acidBlend(40),4400);console.log(M.pick(BOOK.pick),M.train(BOOK.train));
+console.log("fails",bad);

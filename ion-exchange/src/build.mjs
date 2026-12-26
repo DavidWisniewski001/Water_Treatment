@@ -1,0 +1,10 @@
+import { readFileSync as r, writeFileSync as w } from "node:fs";
+import * as kit from "./kit/iso-kit.mjs"; import * as lat from "./kit/lathe.mjs";
+const strip = (f) => r(f, "utf8").replace(/^export /gm, "").replace(/^import .*$/gm, "");
+const css = kit.ISO_CSS.replace(/\.iso\[data-theme="light"\]\{[^}]*\}/, "").replace(/^\s*\.iso\{[^}]*\}/, "").split("@keyframes iso-flow")[0];
+const kitSrc = strip("kit/iso-kit.mjs").replace(/const ISO_CSS = `[\s\S]*?`;/, 'const ISO_CSS = "";');
+const lic = "/* Isometric drawing kit from the anatomy skill. MIT License, Copyright (c) 2026 Ryan. Permission is granted, free of charge, to use, copy, modify, merge, publish, distribute, sublicense and sell copies, provided this notice is included. Provided as is, without warranty of any kind. */\n";
+const names = (m) => Object.keys(m).filter((x) => x !== "default").join(",");
+const js = `${lic}const k=(()=>{${kitSrc}\nreturn{${names(kit)}}})();\nconst G=(()=>{const{cameraOf,iso,pathOf}=k;${strip("kit/lathe.mjs")}\nreturn{${names(lat)}}})();\n${strip("model.mjs")}\n${r("figs.js", "utf8")}\n${r("text.js", "utf8")}\n${r("lang.js", "utf8")}\n${r("ui.js", "utf8")}`;
+let p = r("page.html", "utf8").replace("/* the isometric kit's inks", () => css + "\n/* the isometric kit's inks").replace("/*BUNDLE*/", () => js.replace(/<\/script/g, "<\\/script"));
+w("../index.html", p); console.log(p.length);
