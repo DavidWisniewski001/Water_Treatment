@@ -434,3 +434,104 @@ F.money = (st, r, L) => {
   A.grab(x + 48, y + 6, 5 + st.price * q, "price", 26, 0).grab(-136 + st.yr * 12.8, 39, 8, "yr", 0, -18).grab(94, -34, 30, "capex", 22, 0);
   return svgOf(A, 720, 470, L.alt);
 };
+
+/* ---------- 12. pad liner, cut open ---------- */
+const P12 = fit([...cornersOf(-160, -70, 320, 146, -17, 0), [-100, -50, 118]], 720, 470, 58);
+F.liner = (st, r, L, t) => {
+  const A = kit(P12); bench(A, -160, -70, 320, 146);
+  const X = -140, Y = -54, W = 168, D = 84, hc = 5 + st.tc * 0.28, aq = aqC(2.5); let z = 0;
+  A.i("soil").box(X, Y, W, D, 0, 16, { r: 1.5, c: "color-mix(in oklab, var(--ore0) 70%, var(--cu2))" });
+  const nd = r.leak < 1 ? 0 : Math.round(Math.log10(r.leak) * 7); for (let j = 0; j < nd; j++) { const p = A.pt(X + 6 + rnd(j) * (W - 12), Y + D, 14 - ((rnd(j + 5) * 12 + t * (1 + 3 * rnd(j + 9))) % 13)); A.add(`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2" style="fill:var(--aq1)"/>`); }
+  z = 16; A.i("clay").box(X, Y, W, D, z, hc, { r: 1.5, c: `color-mix(in oklab, var(--cu) ${Math.round((st.kc - 5) / 3 * 60 + 25)}%, var(--ore0))` }); for (let j = 1; j < 4; j++) A.seam(X, Y, W, D, z + hc * j / 4, 1.5); z += hc;
+  if (st.mem) { A.i("mem").box(X - 4, Y - 4, W + 8, D + 8, z, 2.6, { r: 1.5, c: "var(--ink)", b: 0 }); z += 2.6; }
+  const wet = Math.min(56, 3 + st.head * 17); A.i("drain").box(X, Y, W, D, z, wet, { r: 1.5, c: aq, crease: "none" });
+  const nd2 = 46; for (let j = 0; j < nd2; j++) A.dots([[X + 4 + rnd(j) * (W - 8), Y + D, z + 1 + rnd(j + 30) * (wet - 2)]], 1.6, "lo");
+  z += wet; const top = Math.max(8, 118 - z); A.i("ore").box(X, Y, W, D, z, top, { r: 1.5, c: "var(--ore1)" });
+  for (let j = 0; j < 40; j++) A.dots([[X + 4 + rnd(j + 3) * (W - 8), Y + D, z + 2 + rnd(j + 60) * (top - 4)], [X + W, Y + 3 + rnd(j + 8) * (D - 6), z + 2 + rnd(j + 71) * (top - 4)]], 1.1, "mid");
+  A.i("drip2"); for (let j = 0; j < 5; j++) A.line([X + 6, Y + 10 + j * 16, z + top], [X + W - 6, Y + 10 + j * 16, z + top], "mid", 'class="dripline"');
+  // head tube
+  A.i("headt").cyl(X + W + 16, Y + 60, 5, 0, 6).cyl(X + W + 16, Y + 60, 3.4, 6, Math.max(1, z - 6), { c: aq, n: 14 }).cyl(X + W + 16, Y + 60, 3.6, z, 118 - z, { op: .35, n: 14 });
+  A.tag(X + W + 16, Y + 60, 118, L.head(st.head), { dy: -12, dx: 20 });
+  // jar on a log scale
+  const lg = Math.max(0, Math.min(1, Math.log10(Math.max(1, r.leak)) / 6)); A.i("leakj").cyl(110, 6, 22, 0, 3).cyl(110, 6, 19, 3, Math.max(1, 58 * lg), { c: "var(--aq1)", t: "hi" }).cyl(110, 6, 19, 3 + Math.max(1, 58 * lg), 58 - 58 * lg, { op: .35 });
+  for (let j = 1; j < 6; j++) A.arc(110, 6, 19, 3 + 58 * j / 6, "mid"); A.ring(110, 6, 19, 61, "hi").tag(110, 34, 0, L.leak(r.leak), { dy: 12, dx: -6, cls: "key" });
+  A.i("").grab(X + W * .3, Y + D, 16 + hc / 2, "tc", 0, 0).grab(X + W + 16, Y + 60, z, "head", 24, 0);
+  return svgOf(A, 720, 470, L.alt);
+};
+/* ---------- 13. site water ---------- */
+const P13 = fit([...cornersOf(-170, -74, 340, 156, -17, 0), [-80, -40, 104]], 740, 470, 60);
+F.water = (st, r, L, t) => {
+  const A = kit(P13); bench(A, -170, -74, 340, 156);
+  const X = -154, Y = -60, W = 164, D = 78; A.i("pad").box(X, Y, W, D, 0, 4, { r: 3 });
+  const h = 34; A.i("heap"); for (let j = 0; j < 3; j++) A.box(X + 8 + j * 9, Y + 6 + j * 8, W - 16 - j * 18, D - 12 - j * 16, 4 + j * h / 3, h / 3, { r: 1, c: "var(--ore1)" });
+  const tx = X + 26, tw = W - 52, ty = Y + 22, td = D - 44;
+  A.i(st.drip ? "drip2" : "spray"); if (st.drip) for (let j = 0; j < 5; j++) A.line([tx + 3, ty + 4 + j * 6.5, 38], [tx + tw - 3, ty + 4 + j * 6.5, 38], "mid", 'class="dripline"');
+  else for (let j = 0; j < 4; j++) { const x = tx + 14 + j * 28; A.cyl(x, ty + 17, 1.6, 38, 9, { n: 10 }); for (const s of [-1, 1]) { const a = A.pt(x, ty + 17, 47), b = A.pt(x + s * 12, ty + 17, 38); A.add(`<path d="M${a[0]} ${a[1]}Q${(a[0] + b[0]) / 2} ${a[1] - 9} ${b[0]} ${b[1]}" style="fill:none;stroke:var(--aq1);stroke-width:1.5;stroke-dasharray:3 3;stroke-dashoffset:${(-t * 14 % 6).toFixed(1)}"/>`); } }
+  if (st.cov > 0) { const cw = (W - 16) * st.cov / 100; A.i("cover").poly([[X + 8, Y + D - 6, 5], [X + 8 + cw, Y + D - 6, 5], [X + 8 + cw, Y + D - 23, 39], [X + 8, Y + D - 23, 39]], 'style="fill:var(--ink);opacity:.78;stroke:var(--anatomy-hi)"'); for (let j = 1; j < 6; j++) if (j * 25 < cw) A.line([X + 8 + j * 25, Y + D - 6, 5], [X + 8 + j * 25, Y + D - 23, 39], "lo"); }
+  const f = M.WET(st.mo), nr = Math.round(st.rain / 3000 * 60 * f); A.i("rainc"); for (let j = 0; j < nr; j++) { const x = X + 6 + rnd(j) * (W - 12), y = Y + 6 + rnd(j + 17) * (D - 12), z = 52 + (rnd(j + 4) * 50 + 500 - t * 60) % 50, p = A.pt(x, y, z), q = A.pt(x, y, z + 7); A.add(`<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}" style="stroke:var(--aq1);stroke-width:1.5"/>`); }
+  const PX = 40, PY = -52, lv = r.lv[Math.round(st.mo)] / r.cap, full = lv > 0.999; A.i("pond").box(PX, PY, 112, 76, 0, 4, { r: 4 }).box(PX, PY, 112, 4, 4, 44, { r: 1 }).box(PX, PY, 4, 76, 4, 44, { r: 1 });
+  if (lv > .005) A.box(PX + 4, PY + 4, 104, 68, 4, 42 * lv, { r: 1, c: full ? "var(--hot)" : "var(--aq1)", t: "hi" });
+  A.box(PX + 4, PY + 4, 104, 68, 4 + 42 * lv, 42 - 42 * lv, { r: 1, op: .22 }).box(PX + 108, PY, 4, 76, 46, 3, { r: 1 }).box(PX, PY + 72, 112, 4, 46, 3, { r: 1 });
+  A.tag(PX + 56, PY + 76, 0, L.pond(lv), { dy: 14, dx: 4, cls: "key" });
+  [["rainc", r.day * f, "var(--aq1)", L.rain], ["soak", r.soak, "var(--ore1)", L.soak], ["evapc", r.evap, "var(--inert)", L.evap]].forEach(([id, v, c, nm], j) => { const x = -138 + j * 58, hh = Math.min(74, v / 110); A.i(id).box(x, 42, 22, 22, 0, 2, { r: 1 }).box(x + 2, 44, 18, 18, 2, Math.max(.6, hh), { r: 1, c, t: "hi" }).tag(x + 11, 64, 0, nm, { dy: 14 }); });
+  A.i("").grab(X + W / 2, Y + D - 14, 22, "cov", 0, 0).grab(X + 10, Y + 10, 60, "rain", -10, -30);
+  return svgOf(A, 740, 470, L.alt);
+};
+/* ---------- 14. acid on a balance ---------- */
+const P14 = fit([...cornersOf(-164, -60, 328, 136, -17, 0), [-90, -20, 128], [90, -20, 128]], 740, 470, 80, 24);
+F.acid = (st, r, L) => {
+  const A = kit(P14); bench(A, -164, -60, 328, 136);
+  const tilt = Math.max(-1, Math.min(1, r.buy / 26)), dz = 24 * tilt, y = -14, q = 1.02;
+  A.i("scalep").box(-22, y - 20, 44, 40, 0, 6, { r: 3, b: .8 }).cyl(0, y, 6, 6, 106, { t: "hi", crease: "faint" }).cyl(0, y, 8, 6, 5).cyl(0, y, 8, 108, 5);
+  const pan = (s, parts) => { const x = s * 92, z = 32 + s * dz, zt = 116 + s * dz, zz = [z + 3]; A.i("pan"); for (const [ax, ay] of [[-24, 0], [24, 0], [0, -24]]) A.line([x, y, zt], [x + ax, y + ay, z + 3], "mid"); A.cyl(x, y, 29, z, 3, { t: "hi", n: 40 });
+    let u = z + 3; for (const [id, v, c] of parts) if (v > .05) { A.i(id).box(x - 15, y - 15, 30, 30, u, v * q, { r: 1.5, c, t: "hi", b: .4 }); u += v * q; } A.line([x, y, zt], [x, y + 24, z + 3], "hi"); return u; };
+  pan(-1, [["gangue", r.gang, "var(--inert)"], ["mineral", r.mine, "var(--ore1)"]]);
+  A.i("scalep").poly([[-94, y, 119 - dz], [0, y, 117], [94, y, 119 + dz], [94, y, 114 + dz], [0, y, 111], [-94, y, 114 - dz]], 'style="fill:var(--cu);stroke:var(--anatomy-hi);stroke-width:.9;stroke-linejoin:round"').cyl(0, y, 4, 113, 6, { t: "hi", n: 18 });
+  pan(1, [["tankacid", r.ew, "var(--aq1)"], ["bleeda", r.bl, "var(--el0)"], ["pyrite", r.pyr, "var(--sul)"]]);
+  A.tag(-92, y, 119 - dz, L.need(r.need), { dy: -12, cls: "key" }).tag(92, y, 119 + dz, L.credit(r.credit), { dy: -12, cls: "key" });
+  // tank trucks, one for each 50 t a day
+  const nt = Math.min(9, Math.ceil(Math.max(0, r.day) / 50 - 1e-6)); A.i("truck").box(-150, 40, 300, 26, 0, 1.4, { r: 2 });
+  for (let j = 0; j < nt; j++) { const x = -146 + j * 33; A.box(x, 46, 28, 12, 3, 2, { r: .5 }).box(x + 1, 46, 19, 12, 5, 11, { r: 5, c: "var(--hot)", t: "hi" }).box(x + 21, 46, 7, 12, 5, 9, { r: 1.5 }); for (const w of [5, 16, 24]) A.add(`<circle cx="${A.pt(x + w, 58, 3)[0].toFixed(1)}" cy="${A.pt(x + w, 58, 3)[1].toFixed(1)}" r="2.6" style="fill:var(--ink)"/>`); }
+  A.tag(0, 70, 0, L.truck(r.day), { dy: 14 });
+  A.i("").grab(-107, y + 15, 40 - dz, "gang", -26, 0).grab(107, y, 42 + dz, "py", 30, 0);
+  return svgOf(A, 740, 470, L.alt);
+};
+/* ---------- 15. Miami ---------- */
+const P15 = fit([...cornersOf(-196, -78, 392, 164, -17, 0), [0, -60, 40]], 780, 460, 62, 33);
+F.miami = (st, r, L, t) => {
+  const A = kit(P15); bench(A, -196, -78, 392, 164);
+  const fl = Math.min(1, st.flow / 30000);
+  A.i("pls2"); trough(A, [[-186, -62], [-160, -62]], aqC(st.pls), 4 + 8 * fl);
+  for (let tr = 0; tr < 2; tr++) for (let j = 0; j < 4; j++) { const x = -160 + j * 28, y = -66 + tr * 58; A.i(j < 3 ? "extract" : "strip").box(x, y, 24, 46, 0, 3, { r: 1 }).box(x + 1, y + 1, 22, 44, 3, 9, { r: 1, c: j < 3 ? aqC(st.pls * (1 - j / 3)) : "var(--el1)", b: 0 }).box(x + 1, y + 1, 22, 44, 12, 5, { r: 1, c: orgC(j < 3 ? .85 - j * .25 : .3) }).box(x + 5, y + 4, 10, 10, 17, 7, { r: 1 }).cyl(x + 10, y + 9, 3, 24, 6, { n: 14 }); }
+  
+  const nb = Math.round(st.cells / 10), lo = Math.min(1, r.load); A.i("cells").box(-34, -70, 136, 112, 0, 2, { r: 2 });
+  for (let j = 0; j < nb; j++) { const c = j % 10, l = Math.floor(j / 10), x = -30 + c * 13, y = -66 + l * 36; A.box(x, y, 11, 32, 2, 9, { r: .6, b: 0 }).box(x + 1.2, y + 1.2, 8.6, 29.6, 11, .6, { r: .3, c: "var(--el1)", b: 0 }); for (let u = 0; u < 5; u++) A.box(x + .6, y + 3 + u * 6, 9.8, 1 + 2.6 * lo, 11.6, 3, { r: .2, c: "var(--cu)", b: 0, crease: "none" }); }
+  A.tag(50, 46, 0, L.cells(st.cells, r.load), { dy: 14 });
+  const np = Math.min(70, Math.round(r.mm / 5)); A.i("stock").box(118, -68, 66, 70, 0, 3, { r: 2 }); for (let j = 0; j < np; j++) { const c = j % 4, l = Math.floor(j / 4); A.box(122 + (c % 2) * 30, -64 + Math.floor(c / 2) * 32, 27, 29, 3 + l * 4, 3.4, { r: .6, b: 0, c: "var(--cu)" }); }
+  const zt = 3 + 10 * 4; A.poly([[120, 2, zt], [184, 2, zt], [184, -66, zt]], 'class="ghostline"').tag(150, 4, 0, L.stock(r.mm), { dy: 16, cls: "key" });
+  const nd = Math.min(12, Math.round(r.org / 250)); A.i("drums"); for (let j = 0; j < nd; j++) { const x = -150 + j * 17; A.cyl(x, 62, 6.5, 0, 15, { c: orgC(.35), n: 20 }).arc(x, 62, 6.5, 5, "lo").arc(x, 62, 6.5, 10, "lo"); } A.tag(-86, 80, 0, L.org(r.org), { dy: 16 });
+  A.tag(-34, -74, 12, L.sx(r.q), { anchor: "start", dy: -14, dx: 10 }).i("").grab(-160, -30, 14, "flow", -28, -8).grab(95, -20, 16, "amps", 12, 24).grab(-104, -40, 30, "pls", 0, -22);
+  return svgOf(A, 780, 460, L.alt);
+};
+/* ---------- 16. refining cell beside a winning cell's voltage ---------- */
+const P16 = fit([...cornersOf(-150, -72, 330, 150, -17, 0), [130, -30, 142], [-140, -52, 104], [-40, -52, 100]], 740, 520, 44);
+F.refine = (st, r, L, t) => {
+  const A = kit(P16); bench(A, -150, -72, 330, 150);
+  const O = -134, y = -46, g = 8 + st.gap * .42, an = 15, cx = []; const w = 4 * g + 3 * an + 26 + 24, D = 84;
+  A.i("bath").box(O - 6, y - 6, w + 12, D + 12, 0, 6, { r: 3, b: .8 }).box(O - 6, y - 6, w + 12, 6, 6, 76, { r: 1 }).box(O - 6, y - 6, 6, D + 12, 6, 76, { r: 1 });
+  A.poly([[O, y, 6.2], [O + w, y, 6.2], [O + w, y + D, 6.2], [O, y + D, 6.2]], 'style="fill:var(--el1);opacity:.5"').poly([[O, y, 6.2], [O + w, y, 6.2], [O + w, y, 72], [O, y, 72]], 'style="fill:var(--el1);opacity:.35"');
+  const th = an * r.left, sl = Math.min(10, (1 - r.left) * 12), gr = Math.min(g - 1, r.mm * .3); let x = O + 10 + an / 2;
+  const items = []; for (let j = 0; j < 5; j++) { items.push([x, j % 2]); x += (j % 2 ? 12 : an) / 2 + g + (j % 2 ? an : 12) / 2; }
+  for (const [x, k2] of items) { if (!k2) { if (sl > .3) A.i("slime").box(x - an / 2 - 2, y + 6, an + 4, D - 12, 6.2, sl, { r: 1.5, c: "var(--ink)", b: .3 });
+      A.i("eranode"); if (th > .4) A.box(x - th / 2, y + 8, th, D - 16, 18, 52, { r: 1, c: "var(--cu2)", t: "mid" }).box(x - th / 2, y - 4, th, 16, 70, 12, { r: 1, c: "var(--cu2)" }).box(x - th / 2, y + D - 12, th, 16, 70, 12, { r: 1, c: "var(--cu2)" });
+      for (let j = 0; j < 9 && th > .4; j++) A.dots([[x + th / 2, y + 12 + rnd(j + x) * (D - 24), 22 + rnd(j * 3 + x) * 44]], 1.5, "hi"); }
+    else { A.i("ercath"); if (gr > .2) A.box(x - 1.2 - gr, y + 10, gr, D - 20, 18, 50, { r: .4, c: "var(--cu)", b: 0 }); A.box(x - 1.2, y + 7, 2.4, D - 14, 16, 60, { r: .4, t: "hi" }); if (gr > .2) A.box(x + 1.2, y + 10, gr, D - 20, 18, 50, { r: .4, c: "var(--cu)", t: "hi", b: 0 }); A.box(x - 2.4, y - 4, 4.8, D + 8, 76, 4, { r: .6 }); }
+    const rev = st.pcr && (t * 2 % (st.ratio * .25 + .5)) < .5; if (x < O + w - 26) for (let j = 0; j < 12; j++) { const u = (rnd(j * 5 + x) + (rev ? -1 : 1) * t * .15 * st.i / 240 + 50) % 1, d = k2 ? 1 - u : u, p = A.pt(x + 7 + d * (g - 1), y + 10 + rnd(j * 7 + x) * (D - 20), 20 + rnd(j * 11 + x) * 46); A.add(`<circle class="ion" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="1.4"/>`); } }
+  A.i("bath").poly([[O, y + D, 6.2], [O + w, y + D, 6.2], [O + w, y + D, 72], [O, y + D, 72]], 'style="fill:var(--el1);opacity:.12"').box(O - 6, y + D, w + 12, 6, 6, 5, { r: 1 });
+  A.tag(items[0][0], y + D + 8, 0, L.an(r.left), { dy: 14, dx: -10 }).tag(items[3][0], y + D + 8, 0, L.ca, { dy: 14, dx: 6 });
+  const bar = (x, parts, tag, id) => { let z = 5; A.i(id).box(x - 3, -34, 36, 36, 0, 5, { r: 2 }); for (const [v, c] of parts) { A.box(x, -31, 30, 30, z, v * 60, { r: 1.5, c, t: "hi", b: .3 }); z += v * 60; } A.tag(x + 15, -16, z, tag, { dy: -14, cls: "key" }); return z; };
+  bar(88, [[r.el, "var(--hot)"], [r.ct, "var(--inert)"], [r.ir, "var(--aq1)"]], `${n(r.V)} V`, "ervolt"); bar(134, [[2, "var(--inert)"]], "2.00 V".replace("2.00", n(2)), "ewvolt");
+  A.tag(103, 8, 0, L.er, { dy: 14 }).tag(149, 8, 0, L.ew, { dy: 34 });
+  A.i("").grab(118, -16, 14, "i", 14, 14).grab(items[1][0], y + D, 40, "gap", 0, 0).grab(items[4][0], y + D, 60, "days", 26, 0);
+  return svgOf(A, 740, 520, L.alt);
+};

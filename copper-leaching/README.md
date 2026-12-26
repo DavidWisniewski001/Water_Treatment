@@ -1,6 +1,6 @@
 # From ore to cathode
 
-An interactive lesson on leaching copper from ore, moving it from water to an organic phase, and plating it as metal. It has ten problems worked from a mining handbook, plus a whole plant to run.
+An interactive lesson on leaching copper from ore, moving it from water to an organic phase, and plating it as metal. It has fifteen problems worked from a mining handbook, plus a whole plant to run.
 
 [![Three lessons in motion: a leach heap, a plating cell and a whole plant](../media/copper-leaching.gif)](../media/copper-leaching.mp4)
 
@@ -28,11 +28,11 @@ node test/languages.js   # compares each language with English
 |---|---|
 | `model.js` | The calculations, with no drawing code |
 | `figs.js`, `kit.js`, `iso.css` | The machine drawings |
-| `strings.js` | All English text |
-| `tl.js`, `es.js`, `pt.js` | The translations |
+| `strings.js`, `strings2.js` | All English text. The second file holds the problems added later |
+| `tl.js`, `es.js`, `pt.js`, and the same with a `2` | The translations |
 | `app.js`, `page.html`, `style.css` | The page |
 
-To add a language, copy `es.js`, change the text, then add its code to `build.mjs`, a script slot and a menu option in `page.html`, and the file list in `test/languages.js`. Anything left out shows in English.
+To add a language, copy `es.js` and `es2.js`, change the text, then add its code to `build.mjs`, a script slot and a menu option in `page.html`, and the file list in `test/languages.js`. Anything left out shows in English.
 
 ## Source
 

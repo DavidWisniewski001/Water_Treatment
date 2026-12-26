@@ -170,4 +170,32 @@ M.plant = ({ ore = "oxide", cycle = 100, vo = 10, oa = 1, i = 300, fe = 1.5, ano
   const f2 = fe + (up.fe || 0), p = M.plate({ cu: 45, i, fe: f2 }), c = M.cell({ anode, i, ce: Math.max(0.05, p.ce) }), cath = leached;
   return { e, q, pls, leached, raff: s.raff, rec: s.recovery, cath, area: cath * 1000 / Math.max(0.01, p.rate), ce: p.ce, ratio: p.ratio, V: c.V, kwht: c.kwht, MWh: c.kwht * cath / 1000, acid: cath * 1.54, sx: s, fe: f2 };
 };
+/* 12. Leak through a pad liner (pp. 140-142): Darcy flow through layers in series. kc: clay k = 10^-kc cm/s */
+M.liner = ({ kc = 6, tc = 30, head = 0.6, mem = 0 }) => {
+  const k = 10 ** -kc / 100, t = tc / 100, tm = mem ? 0.001 : 0, km = 2e-13, rc = t / k, rm = tm / km, v = (head + t + tm) / (rc + rm);
+  const leak = v * 1e4 * 86400 * 1000; return { k, v, leak, rc, rm, cu: leak * 2.5 * 365 / 1000, eq: (rc + rm) * k, clay: (head + t) / rc * 8.64e11 };
+};
+/* 13. Site water balance (pp. 135-136, 150-152). 50 ha of pad, 1,040 m3/h applied, 300,000 m3 pond */
+M.WET = (m) => 1 + 0.9 * Math.cos(2 * Math.PI * (m - 7) / 12);
+M.water = ({ rain = 2000, cov = 0, tpd = 10000, moist = 2, drip = 0 }) => {
+  const day = rain / 1000 * 5e5 * (1 - cov / 100) / 365, soak = tpd * (10 - moist) / 100, evap = 24960 * (drip ? 0.02 : 0.055), cap = 3e5, lv = [1e5]; let spill = 0, make = 0;
+  for (let m = 1; m <= 12; m++) { let x = lv[m - 1] + (day * M.WET(m) - soak - evap) * 365 / 12; if (x > cap) { spill += x - cap; x = cap; } if (x < 0) { make -= x; x = 0; } lv.push(x); }
+  return { day, soak, evap, net: day - soak - evap, spill, make, lv, cap, peak: Math.max(...lv) };
+};
+/* 14. Acid balance per tonne of ore (pp. 128-129, 138) */
+M.acid = ({ grade = 1, rec = 80, gang = 20, bleed = 0.25, py = 0, min = 0, tpd = 10000 }) => {
+  const cu = grade / 100 * rec / 100 * 1000, f = 98.08 / 63.546, mine = cu * f * (min ? 0.5 : 1), ew = cu * 1.54, bl = cu * bleed, pyr = py * 2 * 98.08 / 119.98, need = mine + gang, credit = ew + bl + pyr, buy = need - credit;
+  return { cu, mine, gang, need, ew, bl, pyr, credit, buy, day: buy * tpd / 1000, per: buy / cu };
+};
+/* 15. Cyprus Miami sized from its data sheet (pp. 192-194) */
+M.miami = ({ flow = 17500, pls = 2.77, raff = 0.15, cells = 220, amps = 50, ce = 90, ent = 60 }) => {
+  const q = flow * 0.2271247, d = Math.max(0, pls - raff), kgh = q * d, t = kgh * 8.76, cap = cells * amps * 1.18576 * 8.76 * ce / 100;
+  return { q, d, kgh, t, mm: t * 2204.62 / 1e6, cap, load: t / cap, eff: d / pls, need: t / (cells * 1.18576 * 8.76 * ce / 100), dens: amps * 1000 / (180 * 1.0606 * 1.0922), org: q * ent * 8760 / 1e6 };
+};
+/* 16. Electrorefining (pp. 171-172, 177-178). 0.3 V split 80% electrolyte, 5% contacts, 15% electrodes, taken at 240 A/m2 and 35 mm */
+M.refine = ({ i = 240, gap = 35, ce = 95, days = 7, pcr = 0, ratio = 20 }) => {
+  const ir = 0.24 * i / 240 * gap / 35, ct = 0.015 * i / 240, el = 0.045 * i / 240, V = ir + ct + el, f = pcr ? (ratio - 1) / (ratio + 1) : 1, c = ce / 100 * f;
+  const rate = i * 1.18576 * 24 / 1000 * c, face = rate / 8.96, left = Math.max(0, 1 - 2 * face * days / 50);
+  return { ir, ct, el, V, f, c, rate, face, kwht: V / (1.18576 * c) * 1000, left, life: 25 / face, mm: Math.min(face * days, 25), ew: 2 / (1.18576 * 0.9) * 1000 };
+};
 if (typeof module !== "undefined") module.exports = M;

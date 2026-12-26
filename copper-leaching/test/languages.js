@@ -1,4 +1,4 @@
-const fs=require('fs');const src=['strings.js','tl.js','es.js','pt.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8')).join('\n');
+const fs=require('fs');const src=['strings.js','strings2.js','tl.js','tl2.js','es.js','es2.js','pt.js','pt2.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8')).join('\n');
 const {STR,set}=new Function(src+';return {STR,set:(l)=>{LANG=l;S=STR[l]}}')();
 const strip=x=>x.replace(/<[^>]+>/g,'');const nums=x=>(strip(x).match(/\d+(?:[.,]\d+)*/g)||[]).map(q=>q.replace(/[.,]/g,'')).sort().join(' ');
 const same=new Set();let cnt=0;
