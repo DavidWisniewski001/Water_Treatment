@@ -2,6 +2,10 @@
 
 An interactive lesson on leaching copper from ore, moving it from water to an organic phase, and plating it as metal. It has ten problems worked from a mining handbook, plus a whole plant to run.
 
+[![Three lessons in motion: a leach heap, a plating cell and a whole plant](../media/copper-leaching.gif)](../media/copper-leaching.mp4)
+
+[Watch the video, 36 s](../media/copper-leaching.mp4)
+
 Download `index.html` and open it in a browser. Everything is in that one file.
 
 ## Languages

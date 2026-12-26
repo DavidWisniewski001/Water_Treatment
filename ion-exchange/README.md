@@ -6,6 +6,10 @@ Eleven interactive problems and a resin guide for difficult contaminants. Predic
 
 **To use it:** download `index.html` and open it in a browser. It is one file and works offline, apart from its web fonts. Choose the language at the top right: English, Tagalog, Spanish or Portuguese.
 
+[![Three lessons in motion: a softener, four blended streams and a deionizer](../media/ion-exchange.gif)](../media/ion-exchange.mp4)
+
+[Watch the video, 34 s](../media/ion-exchange.mp4)
+
 ## What it covers
 
 | Book chapter | Lessons |
